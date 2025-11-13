@@ -248,11 +248,40 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
     };
   }, [camId, enabled]);
 
+  /**
+   * Send drone data to server
+   * Server will automatically add: type: 'drone', objective: 'unknown', size: 'medium'
+   */
+  const sendDroneData = (payload: {
+    id: number;
+    lat: string;
+    lon: string;
+    alt: string;
+    image_base64: string;
+  }) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      console.error("❌ WebSocket is not connected");
+      return false;
+    }
+
+    try {
+      // Send only the required fields
+      // Server will add: type: 'drone', objective: 'unknown', size: 'medium'
+      wsRef.current.send(JSON.stringify(payload));
+      console.log("📤 Sent drone data:", payload);
+      return true;
+    } catch (error) {
+      console.error("❌ Failed to send drone data:", error);
+      return false;
+    }
+  };
+
   return {
     ws: wsRef.current,
     realtimeData,
     isConnected,
     connectionError,
-    reconnectAttempts: reconnectAttemptsRef.current
+    reconnectAttempts: reconnectAttemptsRef.current,
+    sendDroneData
   };
 };

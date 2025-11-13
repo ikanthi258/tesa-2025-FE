@@ -16,7 +16,6 @@ import { useDetections } from "../hook/useDetections";
 import { DetectionEvent } from "../types/detection";
 import MapSearch from "@/components/map/map-search";
 import { DetectionImage } from "@/components/defence/detection-image";
-import SelectCam from "@/components/select-cam";
 import CameraMarkers from "@/components/camera-marker";
 import { centerLat, centerLng } from "@/lib/defence/share-variable";
 import History from "@/components/defence/history";
@@ -65,14 +64,6 @@ const Page = () => {
     (_, i, a) => `v1.2.0-beta.${a.length - i}`
   );
 
-  const [selectedCamera, setSelectedCamera] = useState<{
-    lat: number;
-    lng: number;
-  } | null>(null);
-  const selectCamera = (lat: number, lng: number) => {
-    setSelectedCamera({ lat, lng });
-  };
-
   const [selectedDrone, setSelectedDrone] = useState<{
     lat: number;
     lng: number;
@@ -95,49 +86,48 @@ const Page = () => {
       {/* Main Content */}
       <div className="flex-1 flex min-h-0">
         {/* Left Column (33% = 1:2) */}
-        <div className="w-1/3 flex flex-col bg-gray-300 p-3 gap-3 min-h-0">
-          {/* Top Row: Video (33% บน) */}
-          <div className="h-1/3 min-h-0 flex flex-col">
-            <div className="flex-1 min-h-0 border rounded-lg bg-black shadow-sm flex items-center justify-center overflow-hidden">
-              <div className="text-white text-lg font-semibold">
-                Video Placeholder
-              </div>
+        <div className="w-1/3 flex flex-col border-r bg-gray-50 min-h-0">
+          {/* Top Row: Image (33% บน) */}
+          <div className="h-[33%] border-b bg-white p-4 flex items-center justify-center">
+            <div className="w-full h-full border-2 border-gray-300 rounded-lg flex items-center justify-center text-gray-400">
+              <span className="text-lg font-semibold">Image</span>
             </div>
           </div>
 
-          {/* Bottom Row (66% ล่าง) - Camera + Drone + History */}
-          <div className="flex-1 min-h-0 flex gap-3">
-            {/* Left Side - History (เต็มความสูง) */}
-            <div className="flex-1 min-h-0 border rounded-lg bg-white shadow-sm overflow-hidden flex flex-col">
-              <div className="shrink-0 p-3 border-b bg-gray-50 font-semibold">
-                History
+          {/* Bottom Row (67% ล่าง) - History + Drone */}
+          <div className="flex-1 min-h-0 flex">
+            {/* Left Side - History */}
+            <div className="flex-1 min-h-0 border-r bg-white overflow-hidden flex flex-col">
+              <div className="shrink-0 p-3 border-b bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center text-xs">
+                    📋
+                  </div>
+                  <h3 className="font-semibold text-sm">History</h3>
+                </div>
               </div>
               <div className="flex-1 overflow-y-auto p-3">
                 <History selectClickDrone={selectClickDrone} />
               </div>
             </div>
 
-            {/* Right Side - Camera + Drone (Stack) */}
-            <div className="flex-1 flex flex-col gap-3 min-h-0">
-              {/* Camera (บน) */}
-              <div className="flex-1 min-h-0 border rounded-lg bg-white shadow-sm overflow-hidden flex flex-col">
-                <div className="shrink-0 p-3 border-b bg-gray-50 font-semibold">
-                  Camera
-                </div>
-                <div className="flex-1 overflow-y-auto p-3">
-                  <SelectCam selectCamera={selectCamera} />
+            {/* Right Side - Drone */}
+            <div className="flex-1 min-h-0 bg-white overflow-hidden flex flex-col">
+              <div className="shrink-0 p-3 border-b bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center text-xs">
+                    ⚡
+                  </div>
+                  <h3 className="font-semibold text-sm">Drone</h3>
                 </div>
               </div>
-
-              {/* Drone (ล่าง) */}
-              <div className="flex-1 min-h-0 border rounded-lg bg-white shadow-sm overflow-hidden flex flex-col">
-                <div className="shrink-0 p-3 border-b bg-gray-50 font-semibold">
-                  Drone
-                </div>
-                <div className="flex-1 overflow-y-auto p-3">
-                  {/* เพิ่ม Drone component ตรงนี้ */}
-                  <div className="text-gray-500 text-sm">Drone List</div>
-                </div>
+              <div className="flex-1 overflow-y-auto p-3">
+                <input
+                  type="text"
+                  placeholder="ค้นหาโดรน..."
+                  className="w-full px-3 py-2 border rounded-md text-sm mb-3"
+                />
+                <div className="text-gray-500 text-sm">Drone List</div>
               </div>
             </div>
           </div>
@@ -158,7 +148,7 @@ const Page = () => {
               <MapSearch clearDroneMarker={clearDroneMarker} />
               <MapCotrols />
               <CityMarkers />
-              <CameraMarkers selectedCamera={selectedCamera} />
+              <CameraMarkers selectedCamera={null} />
               {selectedDrone && <DroneMarkers selectedDrone={selectedDrone} />}
             </MapProvider>
           </div>
