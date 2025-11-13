@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "TESA Topgun 19",
-  description: "Drone competivie",
+  description: "Drone competive",
 };
 
 export default function RootLayout({
