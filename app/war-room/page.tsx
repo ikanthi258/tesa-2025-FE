@@ -105,7 +105,7 @@ const Page = () => {
           lat: parseFloat(lat),
           lng: parseFloat(lng),
         });
-        selectClickDrone(parseFloat(lat), parseFloat(lng));
+        // selectClickDrone(parseFloat(lat), parseFloat(lng));
       } else {
         console.warn("Fetched data [0] has invalid coordinates", firstItem);
       }
