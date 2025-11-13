@@ -21,17 +21,10 @@ import CameraMarkers from "@/components/camera-marker";
 import { centerLat, centerLng } from "@/lib/defence/share-variable";
 import History from "@/components/defence/history";
 import DroneMarkers from "@/components/drone-marker";
-import SelectDrone from "@/components/select-drone";
-import AttackDroneMarkers from "@/components/attack-drone-marker";
-import { useDroneSocket } from "../hook/useDroneSocket";
-import { useWebSocket } from "../hook/useSocket";
 
 const Page = () => {
   const router = useRouter(); // ✅ ใช้ router
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  // ✅ ใช้ Hook
-//   const { droneData, isConnected } = useDroneSocket(true);
-  const { ws, realtimeData, isConnected, connectionError, reconnectAttempts } = useWebSocket("test", true);
   // const { realtimeData, isConnected } = useSocket(
   // process.env.NEXT_PUBLIC_DEFENCE_CAMERA_ID!,
   // true
@@ -92,79 +85,59 @@ const Page = () => {
     setSelectedDrone(null);
   };
 
-  // State และ function สำหรับ Attack Drone
-  const [selectedAttackDrone, setSelectedAttackDrone] = useState<{
-    lat: number;
-    lng: number;
-  } | null>(null);
-  const selectAttackDrone = (lat: number, lng: number) => {
-    setSelectedAttackDrone({ lat, lng });
-  };
-
   return (
     <div className="w-full h-screen flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="shrink-0 py-2 text-center text-xl font-bold bg-red-400 text-white flex items-center justify-center gap-4">
-        <span>Battle Field</span>
-        {/* WebSocket Connection Status */}
-        <div className="flex items-center gap-2">
-          {isConnected ? (
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-sm">Connected</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-red-600 rounded-full animate-pulse"></div>
-              <span className="text-sm">
-                {connectionError
-                  ? `Disconnected (Attempt ${reconnectAttempts}/10)`
-                  : "Connecting..."}
-              </span>
-            </div>
-          )}
-        </div>
+      <div className="shrink-0 py-2 text-center text-xl font-bold bg-red-400 text-white">
+        Battle Field
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex min-h-0">
         {/* Left Column (33% = 1:2) */}
-        <div className="w-1/3 flex flex-col bg-gray-300 p-2 gap-2 min-h-0">
+        <div className="w-1/3 flex flex-col bg-gray-300 p-3 gap-3 min-h-0">
           {/* Top Row: Video (33% บน) */}
           <div className="h-1/3 min-h-0 flex flex-col">
             <div className="flex-1 min-h-0 border rounded-lg bg-black shadow-sm flex items-center justify-center overflow-hidden">
-              {realtimeData?.image_base64 ? (
-  <img
-    src={`data:image/jpeg;base64,${realtimeData.image_base64}`}
-    alt="Drone View"
-    className="w-full h-full object-cover rounded-lg"
-  />
-) : (
-  <div className="text-white text-lg font-semibold">
-    Waiting for Drone Data...
-  </div>
-)}
-
+              <div className="text-white text-lg font-semibold">
+                Video Placeholder
+              </div>
             </div>
           </div>
 
           {/* Bottom Row (66% ล่าง) - Camera + Drone + History */}
           <div className="flex-1 min-h-0 flex gap-3">
             {/* Left Side - History (เต็มความสูง) */}
-            <div className="flex-1 overflow-y-auto">
-              <History selectClickDrone={selectClickDrone} realtimeData={realtimeData} />
+            <div className="flex-1 min-h-0 border rounded-lg bg-white shadow-sm overflow-hidden flex flex-col">
+              <div className="shrink-0 p-3 border-b bg-gray-50 font-semibold">
+                History
+              </div>
+              <div className="flex-1 overflow-y-auto p-3">
+                <History selectClickDrone={selectClickDrone} />
+              </div>
             </div>
 
             {/* Right Side - Camera + Drone (Stack) */}
             <div className="flex-1 flex flex-col gap-3 min-h-0">
               {/* Camera (บน) */}
-              <div className="flex-1 overflow-y-auto">
-                <SelectCam selectCamera={selectCamera} />
+              <div className="flex-1 min-h-0 border rounded-lg bg-white shadow-sm overflow-hidden flex flex-col">
+                <div className="shrink-0 p-3 border-b bg-gray-50 font-semibold">
+                  Camera
+                </div>
+                <div className="flex-1 overflow-y-auto p-3">
+                  <SelectCam selectCamera={selectCamera} />
+                </div>
               </div>
 
               {/* Drone (ล่าง) */}
-              <div className="flex-1 overflow-y-auto">
-                <SelectDrone selectDrone={selectAttackDrone} />
+              <div className="flex-1 min-h-0 border rounded-lg bg-white shadow-sm overflow-hidden flex flex-col">
+                <div className="shrink-0 p-3 border-b bg-gray-50 font-semibold">
+                  Drone
+                </div>
+                <div className="flex-1 overflow-y-auto p-3">
+                  {/* เพิ่ม Drone component ตรงนี้ */}
+                  <div className="text-gray-500 text-sm">Drone List</div>
+                </div>
               </div>
             </div>
           </div>
@@ -173,10 +146,7 @@ const Page = () => {
         {/* Right Column - Map (67% = 2:2) + Navigation Buttons */}
         <div className="w-2/3 relative">
           {/* Map - เต็มพื้นที่ */}
-          <div
-            ref={mapContainerRef}
-            className="absolute inset-0 w-full right-20 h-full"
-          >
+          <div ref={mapContainerRef} className="absolute inset-0 w-full h-full">
             <MapProvider
               mapContainerRef={mapContainerRef}
               initialViewState={{
@@ -189,18 +159,7 @@ const Page = () => {
               <MapCotrols />
               <CityMarkers />
               <CameraMarkers selectedCamera={selectedCamera} />
-              <AttackDroneMarkers selectedDrone={selectedAttackDrone} />
               {selectedDrone && <DroneMarkers selectedDrone={selectedDrone} />}
-
-              {/* ✅ เพิ่มส่วนนี้เพื่อแสดงโดรนจาก WebSocket */}
-              {realtimeData && (
-                <DroneMarkers
-                  selectedDrone={{
-                    lat: realtimeData.lat,
-                    lng: realtimeData.lng,
-                  }}
-                />
-              )}
             </MapProvider>
           </div>
 
@@ -229,7 +188,7 @@ const Page = () => {
 
             {/* War Room Button */}
             <button
-              onClick={() => router.push("/defence")}
+              onClick={() => router.push("/war-room")}
               className="w-14 h-14 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-lg flex items-center justify-center transition-all hover:scale-110"
               title="War Room"
             >
