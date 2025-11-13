@@ -26,21 +26,23 @@ import { useWebSocket } from "../hook/useSocket";
 const Page = () => {
   const router = useRouter(); // ✅ ใช้ router
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<String | null>(null);
+
+  const offensive_server_url = "http://10.69.22.232:3000/";
+  const [off_data, setOff_data] = useState<any>(null);
 
   // ✅ เชื่อมต่อ WebSocket เพื่อรับข้อมูล drone
   const { realtimeData, isConnected, connectionError } = useWebSocket(
     allCameras[0]?.id || "cam_001",
     true
   );
-  console.log(realtimeData)
-  const tags = Array.from({ length: 50 }).map(
-    (_, i, a) => `v1.2.0-beta.${a.length - i}`
-  );
-
+  console.log(realtimeData);
   const [selectedDrone, setSelectedDrone] = useState<{
     lat: number;
     lng: number;
   } | null>(null);
+
   const selectClickDrone = (lat: number, lng: number) => {
     setSelectedDrone({ lat, lng });
   };
@@ -49,7 +51,67 @@ const Page = () => {
     setSelectedDrone(null);
   };
 
-  // ✅ อัพเดท drone marker เมื่อได้รับข้อมูลจาก WebSocket
+  async function fetchOffensiveData() {
+    try {
+      const res = await fetch(offensive_server_url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+
+      const json = await res.json(); // อ่าน response เป็น JSON
+      console.log(json);
+      setOff_data(json);
+    } catch (err) {
+      console.error(err);
+      setError("o");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ✅ 1. useEffect สำหรับการ "ดึงข้อมูล" (Polling)
+  useEffect(() => {
+    // 1.1 เรียกข้อมูลครั้งแรกทันทีที่หน้าโหลด
+    fetchOffensiveData();
+
+    // 1.2 ตั้งเวลาให้เรียกซ้ำทุก 5 วินาที (5000 ms)
+    const pollInterval = setInterval(() => {
+      console.log("Polling for new data..."); // Log เพื่อดูว่าทำงาน
+      fetchOffensiveData();
+    }, 2500); // <-- ปรับเวลาหน่วง (delay) ตรงนี้ (หน่วยเป็น ms)
+
+    // 1.3 "คำสั่งทำความสะอาด" (สำคัญมาก)
+    // เมื่อ component นี้ถูกปิด (unmount) ให้ยกเลิกการเรียกซ้ำ
+    return () => {
+      clearInterval(pollInterval);
+    };
+  }, []); // <-- ใช้ `[]` เพื่อให้ useEffect นี้ทำงาน "ครั้งเดียว" ตอนเริ่มเท่านั้น
+
+  useEffect(() => {
+    if (off_data && Array.isArray(off_data) && off_data.length > 0) {
+      const firstItem = off_data[0];
+      const lat = firstItem.latitude;
+      const lng = firstItem.longitude;
+      console.log("Data changed, updating marker:", lat, lng); // Log เพื่อดูว่าทำงาน
+
+      if (lat != null && lng != null && !isNaN(lat) && !isNaN(lng)) {
+        setSelectedDrone({
+          lat: parseFloat(lat),
+          lng: parseFloat(lng),
+        });
+        selectClickDrone(parseFloat(lat), parseFloat(lng));
+      } else {
+        console.warn("Fetched data [0] has invalid coordinates", firstItem);
+      }
+    }
+  }, [off_data]); // <-- "กุญแจสำคัญ" คือการใส่ [off_data] ตรงนี้
+
   useEffect(() => {
     if (realtimeData?.lat && realtimeData?.lng) {
       setSelectedDrone({
@@ -57,7 +119,7 @@ const Page = () => {
         lng: parseFloat(realtimeData.lng),
       });
     }
-  }, [realtimeData]);
+  }, []);
 
   return (
     <div className="w-full h-screen flex flex-col overflow-hidden">
@@ -140,11 +202,15 @@ const Page = () => {
                       <div className="space-y-1 text-xs text-gray-600">
                         <div className="flex justify-between">
                           <span>Latitude:</span>
-                          <span className="font-mono">{parseFloat(realtimeData.lat).toFixed(6)}</span>
+                          <span className="font-mono">
+                            {parseFloat(realtimeData.lat).toFixed(6)}
+                          </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Longitude:</span>
-                          <span className="font-mono">{parseFloat(realtimeData.lng).toFixed(6)}</span>
+                          <span className="font-mono">
+                            {parseFloat(realtimeData.lng).toFixed(6)}
+                          </span>
                         </div>
                         <div className="flex justify-between">
                           <span>Type:</span>
@@ -190,3 +256,4 @@ const Page = () => {
 };
 
 export default Page;
+

@@ -10,7 +10,7 @@ export const allCameras: Camera[] = [
 ];
 
 export const allDrones: Drone[] = [
-  { id: "drone_001", name: "Drone 1", lat: 14.355029, lng: 101.14501 },
+  //{ id: "drone_001", name: "Drone 1", lat: 14.355029, lng: 101.14501 },
 ];
 
 // // Sample data สำหรับโดรนฝ่าย Attack (ตาม API structure)
