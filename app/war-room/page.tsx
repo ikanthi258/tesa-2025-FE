@@ -17,17 +17,22 @@ import { DetectionEvent } from "../types/detection";
 import MapSearch from "@/components/map/map-search";
 import { DetectionImage } from "@/components/defence/detection-image";
 import CameraMarkers from "@/components/camera-marker";
-import { centerLat, centerLng } from "@/lib/defence/share-variable";
+import { centerLat, centerLng, allCameras } from "@/lib/defence/share-variable";
 import History from "@/components/defence/history";
 import DroneMarkers from "@/components/drone-marker";
+import { useWebSocket } from "../hook/useSocket";
 
 const Page = () => {
   const router = useRouter(); // ✅ ใช้ router
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  // const { realtimeData, isConnected } = useSocket(
-  // process.env.NEXT_PUBLIC_DEFENCE_CAMERA_ID!,
-  // true
-  // );
+
+  // ✅ เชื่อมต่อ WebSocket เพื่อรับข้อมูล drone
+  const { realtimeData, isConnected, connectionError } = useWebSocket(
+    allCameras[0]?.id || "cam_001",
+    true
+  );
+
+  console.log(realtimeData)
 
   // useEffect(() => {
   //   const socket: Socket = io(SOCKET_URL);
@@ -76,6 +81,16 @@ const Page = () => {
     setSelectedDrone(null);
   };
 
+  // ✅ อัพเดท drone marker เมื่อได้รับข้อมูลจาก WebSocket
+  useEffect(() => {
+    if (realtimeData?.lat && realtimeData?.lng) {
+      setSelectedDrone({
+        lat: parseFloat(realtimeData.lat),
+        lng: parseFloat(realtimeData.lng),
+      });
+    }
+  }, [realtimeData]);
+
   return (
     <div className="w-full h-screen flex flex-col overflow-hidden">
       {/* Header */}
@@ -88,9 +103,32 @@ const Page = () => {
         {/* Left Column (33% = 1:2) */}
         <div className="w-1/3 flex flex-col border-r bg-gray-50 min-h-0">
           {/* Top Row: Image (33% บน) */}
-          <div className="h-[33%] border-b bg-white p-4 flex items-center justify-center">
-            <div className="w-full h-full border-2 border-gray-300 rounded-lg flex items-center justify-center text-gray-400">
-              <span className="text-lg font-semibold">Image</span>
+          <div className="h-[33%] border-b bg-white p-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-sm">Detected Drone</h3>
+              <div className="flex items-center gap-2">
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    isConnected ? "bg-green-500" : "bg-red-500"
+                  }`}
+                />
+                <span className="text-xs text-gray-500">
+                  {isConnected ? "Connected" : "Disconnected"}
+                </span>
+              </div>
+            </div>
+            <div className="flex-1 border-2 border-gray-300 rounded-lg overflow-hidden bg-black flex items-center justify-center">
+              {realtimeData?.image_base64 ? (
+                <img
+                  src={`data:image/jpeg;base64,${realtimeData.image_base64}`}
+                  alt="Detected Drone"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <span className="text-gray-400 text-sm">
+                  {connectionError || "Waiting for detection..."}
+                </span>
+              )}
             </div>
           </div>
 
@@ -118,16 +156,40 @@ const Page = () => {
                   <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center text-xs">
                     ⚡
                   </div>
-                  <h3 className="font-semibold text-sm">Drone</h3>
+                  <h3 className="font-semibold text-sm">Drone Tracking</h3>
                 </div>
               </div>
               <div className="flex-1 overflow-y-auto p-3">
-                <input
-                  type="text"
-                  placeholder="ค้นหาโดรน..."
-                  className="w-full px-3 py-2 border rounded-md text-sm mb-3"
-                />
-                <div className="text-gray-500 text-sm">Drone List</div>
+                {realtimeData ? (
+                  <div className="space-y-2">
+                    <div className="p-3 border rounded-lg bg-gray-50">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                        <span className="font-semibold text-sm">
+                          Drone ID: {realtimeData.obj_id}
+                        </span>
+                      </div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div className="flex justify-between">
+                          <span>Latitude:</span>
+                          <span className="font-mono">{parseFloat(realtimeData.lat).toFixed(6)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Longitude:</span>
+                          <span className="font-mono">{parseFloat(realtimeData.lng).toFixed(6)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Type:</span>
+                          <span className="uppercase">{realtimeData.type}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-gray-400 text-sm text-center mt-4">
+                    No drone detected
+                  </div>
+                )}
               </div>
             </div>
           </div>

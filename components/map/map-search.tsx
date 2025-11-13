@@ -145,28 +145,28 @@ export default function MapSearch({clearDroneMarker} : {clearDroneMarker: () => 
 
   return (
     <>
-      <section className="absolute top-4 left-1/2 sm:left-4 z-10 w-[70vw] sm:w-[280px] -translate-x-1/2 sm:translate-x-0 rounded-lg shadow-lg">
+      <section className="absolute top-4 right-4 z-10 w-[280px] rounded-lg shadow-lg">
         <Command className="rounded-lg" shouldFilter={false}>
           <div
             className={cn(
-              "w-full flex items-center justify-between px-2 gap-1", // ⭐ ลด px จาก 3 เป็น 2
+              "w-full flex items-center justify-between px-2 gap-1",
               isOpen && "border-b"
             )}
           >
             <CommandInput
-              placeholder="ค้นหาสถานที่..."
+              placeholder="Search location..."
               value={displayValue}
               onValueChange={handleInputChange}
-              className="w-full text-sm h-9" // ⭐ เพิ่ม text-sm และ h-9
+              className="w-full text-sm h-9"
             />
             {displayValue && !isSearching && (
               <X
-                className="size-3.5 shrink-0 text-muted-foreground cursor-pointer hover:text-foreground transition-colors" // ⭐ ลดจาก size-4 เป็น 3.5
+                className="size-3.5 shrink-0 text-muted-foreground cursor-pointer hover:text-foreground transition-colors"
                 onClick={clearSearch}
               />
             )}
             {isSearching && (
-              <Loader2 className="size-3.5 shrink-0 text-primary animate-spin" /> // ⭐ ลดจาก size-4 เป็น 3.5
+              <Loader2 className="size-3.5 shrink-0 text-primary animate-spin" />
             )}
           </div>
 
@@ -174,13 +174,10 @@ export default function MapSearch({clearDroneMarker} : {clearDroneMarker: () => 
             <CommandList className="max-h-48 overflow-y-auto">
               {!query.trim() || isSearching ? null : results.length === 0 ? (
                 <CommandEmpty className="py-4 text-center">
-                  {" "}
-                  {/* ⭐ ลด py จาก 6 เป็น 4 */}
                   <div className="flex flex-col items-center justify-center space-y-1">
-                    <p className="text-xs font-medium">ไม่พบสถานที่</p>{" "}
-                    {/* ⭐ เปลี่ยนเป็น text-xs */}
+                    <p className="text-xs font-medium">No location found</p>
                     <p className="text-xs text-muted-foreground">
-                      ลองคำค้นหาอื่น
+                      Try another search
                     </p>
                   </div>
                 </CommandEmpty>
@@ -191,7 +188,7 @@ export default function MapSearch({clearDroneMarker} : {clearDroneMarker: () => 
                       key={index}
                       onSelect={() => handleSelect(location)}
                       value={`${location.id}`}
-                      className="flex items-center py-1.5 px-2 cursor-pointer hover:bg-accent rounded-md" // ⭐ ลด py
+                      className="flex items-center py-1.5 px-2 cursor-pointer hover:bg-accent rounded-md"
                     >
                       <div className="flex items-center space-x-2 w-full">
                         <div className="bg-primary/10 p-1 rounded-full shrink-0">
@@ -200,8 +197,6 @@ export default function MapSearch({clearDroneMarker} : {clearDroneMarker: () => 
 
                         <div className="flex flex-col flex-1 min-w-0">
                           <span className="text-xs font-medium truncate">
-                            {" "}
-                            {/* ⭐ เปลี่ยนจาก text-sm เป็น text-xs */}
                             {location.place_name_th ||
                               location.text ||
                               location.matching_text ||
@@ -210,8 +205,6 @@ export default function MapSearch({clearDroneMarker} : {clearDroneMarker: () => 
                           </span>
 
                           <span className="text-[10px] text-muted-foreground truncate leading-tight">
-                            {" "}
-                            {/* ⭐ ลดเป็น text-[10px] */}
                             {location.place_name ||
                               location.matching_place_name ||
                               location.context?.[0]?.text ||
@@ -226,9 +219,6 @@ export default function MapSearch({clearDroneMarker} : {clearDroneMarker: () => 
             </CommandList>
           )}
         </Command>
-        <Button className="mt-2" onClick={handleToCenter}>
-          กลับไปจุดศูนย์กลาง
-        </Button>
       </section>
 
       {selectedLocation && (

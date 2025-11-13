@@ -5,7 +5,7 @@ import { Camera } from "@/app/types/detection";
 import { createRoot } from "react-dom/client";
 import Image from "next/image";
 import mapboxgl from "mapbox-gl";
-import { Camera as CameraIcon } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 const MarkerIcon = ({ type, color }: { type: string; color: string }) => (
   <div className="relative w-10 h-10 flex items-center justify-center">
@@ -28,8 +28,7 @@ const MarkerIcon = ({ type, color }: { type: string; color: string }) => (
         border: `3px solid ${color}`,
       }}
     >
-      {/* {getIconComponent(type, color)} */}
-      <CameraIcon className="stroke-[2.5px] size-5 text-gray-700" />
+      <ShieldCheck className="stroke-[2.5px] size-5" style={{ color }} />
     </div>
   </div>
 );
@@ -56,7 +55,7 @@ export default function CameraMarkers({
       if (!existingMarker) {
         const markerEl = document.createElement("div");
         const markerRoot = createRoot(markerEl);
-        markerRoot.render(<MarkerIcon type={"camera"} color={"#3B82F6"} />);
+        markerRoot.render(<MarkerIcon type={"camera"} color={"#a0dffcff"} />);
 
         const marker = new mapboxgl.Marker(markerEl)
           .setLngLat([camera.lng, camera.lat])

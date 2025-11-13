@@ -60,13 +60,19 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
 
       isConnectingRef.current = true;
 
-      console.log(`🔌 Connecting to WebSocket... (attempt ${reconnectAttemptsRef.current + 1})`);
+      console.log(
+        `🔌 Connecting to WebSocket... (attempt ${
+          reconnectAttemptsRef.current + 1
+        })`
+      );
       setConnectionError(null); // Clear previous errors
 
       try {
         const wsUrl = process.env.NEXT_PUBLIC_WEB_SOCKET_URL;
         if (!wsUrl) {
-          throw new Error("WebSocket URL not configured in environment variables");
+          throw new Error(
+            "WebSocket URL not configured in environment variables"
+          );
         }
         console.log(`🌐 Connecting to: ${wsUrl}`);
         const socket = new WebSocket(wsUrl);
@@ -81,7 +87,7 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
 
         socket.onopen = () => {
           clearTimeout(connectionTimeout);
-          
+
           if (!isMountedRef.current) {
             socket.close();
             return;
@@ -110,7 +116,10 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
             console.log("📡 Received message:", data);
 
             if (data.status === "subscribed") {
-              console.log("✅ Subscription confirmed for camera:", data.camera_id);
+              console.log(
+                "✅ Subscription confirmed for camera:",
+                data.camera_id
+              );
               return;
             }
 
@@ -120,16 +129,24 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
             }
 
             console.log("📸 Detection data:", data);
-            
-            setRealtimeData({
-              image_base64: data.image_b64,
-              obj_id: data.id,
-              type: 'drone',
-              lat : parseFloat(data.lat),
-              lng: parseFloat(data.lon),
-              objective : "unknown",
-              size : "medium"
-            });
+
+            if (data.image_b64 && data.id && data.lat && data.lon && data.alt) {
+              const newRealtimeData = {
+                image_base64: data.image_b64,
+                obj_id: data.id,
+                type: "drone" as const,
+                lat: data.lat,
+                lng: data.lon,
+                alt: data.alt,
+                objective: "unknown",
+                size: "medium",
+              };
+
+              console.log("✅ Setting realtime data:", newRealtimeData);
+              setRealtimeData(newRealtimeData);
+            } else {
+              console.warn("⚠️ Incomplete data received:", data);
+            }
           } catch (error) {
             console.error("❌ Error parsing message:", error);
           }
@@ -162,15 +179,28 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
             setConnectionError(errorMsg);
           }
 
-          if (isMountedRef.current && enabled && camId && reconnectAttemptsRef.current < maxReconnectAttempts) {
+          if (
+            isMountedRef.current &&
+            enabled &&
+            camId &&
+            reconnectAttemptsRef.current < maxReconnectAttempts
+          ) {
             reconnectAttemptsRef.current += 1;
 
             // ⭐ ครั้งแรกให้ retry ทันที (500ms), ครั้งต่อไปใช้ exponential backoff
-            const delay = reconnectAttemptsRef.current === 1
-              ? 500 // ⭐ ครั้งแรก retry เร็ว
-              : Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current - 2), 16000);
+            const delay =
+              reconnectAttemptsRef.current === 1
+                ? 500 // ⭐ ครั้งแรก retry เร็ว
+                : Math.min(
+                    1000 * Math.pow(2, reconnectAttemptsRef.current - 2),
+                    16000
+                  );
 
-            console.log(`🔄 Reconnecting in ${delay / 1000} seconds... (attempt ${reconnectAttemptsRef.current}/${maxReconnectAttempts})`);
+            console.log(
+              `🔄 Reconnecting in ${delay / 1000} seconds... (attempt ${
+                reconnectAttemptsRef.current
+              }/${maxReconnectAttempts})`
+            );
 
             reconnectTimeoutRef.current = setTimeout(() => {
               if (isMountedRef.current) {
@@ -187,8 +217,8 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
         socket.onerror = (error) => {
           clearTimeout(connectionTimeout);
           isConnectingRef.current = false;
-          console.error("⚠️ WebSocket error occurred");
-          console.error("ReadyState:", socket.readyState);
+          // console.error("⚠️ WebSocket error occurred");
+          // console.error("ReadyState:", socket.readyState);
 
           if (isMountedRef.current) {
             setConnectionError("WebSocket connection error");
@@ -197,7 +227,8 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
 
         wsRef.current = socket;
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : "Failed to create WebSocket";
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to create WebSocket";
         console.error("❌ Failed to create WebSocket:", errorMessage);
         isConnectingRef.current = false;
 
@@ -205,9 +236,20 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
           setConnectionError(errorMessage);
         }
 
-        if (isMountedRef.current && enabled && camId && reconnectAttemptsRef.current < maxReconnectAttempts) {
+        if (
+          isMountedRef.current &&
+          enabled &&
+          camId &&
+          reconnectAttemptsRef.current < maxReconnectAttempts
+        ) {
           reconnectAttemptsRef.current += 1;
-          const delay = reconnectAttemptsRef.current === 1 ? 500 : Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current - 2), 16000);
+          const delay =
+            reconnectAttemptsRef.current === 1
+              ? 500
+              : Math.min(
+                  1000 * Math.pow(2, reconnectAttemptsRef.current - 2),
+                  16000
+                );
 
           console.log(`🔄 Retrying in ${delay / 1000} seconds...`);
 
@@ -217,7 +259,9 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
             }
           }, delay);
         } else if (reconnectAttemptsRef.current >= maxReconnectAttempts) {
-          setConnectionError(`Failed to connect after ${maxReconnectAttempts} attempts: ${errorMessage}`);
+          setConnectionError(
+            `Failed to connect after ${maxReconnectAttempts} attempts: ${errorMessage}`
+          );
         }
       }
     };
@@ -233,17 +277,17 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
       console.log("🧹 Cleaning up WebSocket connection");
       isMountedRef.current = false;
       clearTimeout(initialDelay);
-      
+
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
         reconnectTimeoutRef.current = null;
       }
-      
+
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
       }
-      
+
       isConnectingRef.current = false;
     };
   }, [camId, enabled]);
@@ -282,6 +326,6 @@ export const useWebSocket = (camId: string, enabled: boolean) => {
     isConnected,
     connectionError,
     reconnectAttempts: reconnectAttemptsRef.current,
-    sendDroneData
+    sendDroneData,
   };
 };

@@ -7,8 +7,9 @@ export interface DetectedObject {
   image_base64: string;
   obj_id: string; // รหัสประจำตัววัตถุ เช่น "obj_001"
   type: string; // ประเภทวัตถุ เช่น "drone", "person", "car"
-  lat: number; // พิกัด Latitude
-  lng: number; // พิกัด Longitude
+  lat: string; // พิกัด Latitude
+  lng: string; // พิกัด Longitude
+  alt: string;
   objective: string; // วัตถุประสงค์ เช่น "unknown", "our", "enemy"
   size: string; // ขนาดวัตถุ เช่น "small", "medium", "large"
 }
