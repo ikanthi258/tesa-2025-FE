@@ -32,40 +32,7 @@ const Page = () => {
     allCameras[0]?.id || "cam_001",
     true
   );
-
   console.log(realtimeData)
-
-  // useEffect(() => {
-  //   const socket: Socket = io(SOCKET_URL);
-
-  //   socket.on("connect", () => {
-  //     console.log("Connected to server");
-  //     // socket.emit("msgToServer", "Hello NestJS");
-  //     socket.emit("subscribe_camera", {
-  //       cam_id: cameraId,
-  //     });
-  //   });
-
-  //   socket.on("disconnect", () => {
-  //     console.log("Disconnected from socket server");
-  //   });
-
-  //   // socket.on("msgToServer", (payload: string) => {
-  //   //   console.log("Server response:", payload);
-  //   // });
-
-  //   // socket.on("msgToClient", (payload: string) => {
-  //   //   console.log("Server response:", payload);
-  //   // });
-
-  //   socket.on("object_detection", (data) => {
-  //     console.log("Received object detection:", data);
-  //     // Process detection data here
-  //   });
-  //   return () => {
-  //     socket.disconnect();
-  //   };
-  // }, []);
   const tags = Array.from({ length: 50 }).map(
     (_, i, a) => `v1.2.0-beta.${a.length - i}`
   );
